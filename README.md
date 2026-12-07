@@ -113,7 +113,7 @@ the VS Code display language, so switch VS Code to Chinese to translate them too
 
 - Add a Simplified Chinese interface.
 - Add `projectFileSearch.language` to switch between English and Chinese at runtime.
-- Localize the activity bar entry, command titles, settings and notifications.
+
 
 ### 0.2.1
 
@@ -253,7 +253,7 @@ MIT License
 
 - 新增简体中文界面。
 - 新增 `projectFileSearch.language` 设置，可在运行时切换中英文。
-- 活动栏入口、命令标题、设置说明与通知消息均支持中文。
+
 
 ### 0.2.1
 
