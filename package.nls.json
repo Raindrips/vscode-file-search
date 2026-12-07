@@ -1,0 +1,18 @@
+{
+    "displayName": "File Search",
+    "description": "Search workspace files by name in a dedicated sidebar view.",
+    "containerTitle": "File Search (Ctrl+Alt+P)",
+    "viewName": "Files",
+    "viewContextualTitle": "File Search",
+    "commandSearch": "Search Project Files",
+    "commandRefresh": "Refresh File Index",
+    "category": "File Search",
+    "configTitle": "File Search",
+    "configInclude": "Glob patterns for included files.",
+    "configExclude": "Glob patterns for excluded files.",
+    "configMaxResults": "Maximum number of files listed in the search view. Narrow the query to see more precise results.",
+    "configLanguage": "Language of the File Search view and its messages.",
+    "configLanguageAuto": "Follow the VS Code display language.",
+    "configLanguageEn": "Always use English.",
+    "configLanguageZhCn": "Always use Simplified Chinese."
+}

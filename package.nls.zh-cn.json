@@ -1,0 +1,18 @@
+{
+    "displayName": "文件搜索",
+    "description": "在独立的侧边栏视图中按文件名搜索工作区文件。",
+    "containerTitle": "文件搜索 (Ctrl+Alt+P)",
+    "viewName": "文件",
+    "viewContextualTitle": "文件搜索",
+    "commandSearch": "搜索项目文件",
+    "commandRefresh": "刷新文件索引",
+    "category": "文件搜索",
+    "configTitle": "文件搜索",
+    "configInclude": "包含文件的 Glob 模式。",
+    "configExclude": "排除文件的 Glob 模式。",
+    "configMaxResults": "搜索视图中列出的文件数量上限。缩小查询范围可以看到更精确的结果。",
+    "configLanguage": "文件搜索视图及其消息的显示语言。",
+    "configLanguageAuto": "跟随 VS Code 的显示语言。",
+    "configLanguageEn": "始终使用英文。",
+    "configLanguageZhCn": "始终使用简体中文。"
+}

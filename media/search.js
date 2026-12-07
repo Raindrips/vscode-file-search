@@ -7,6 +7,63 @@
     const vscode = acquireVsCodeApi();
 
     /**
+     * English fallbacks for the strings the webview composes itself. The
+     * extension sends the full table (English or Simplified Chinese) with
+     * `init`, so these only cover the first paint and missing keys.
+     */
+    const FALLBACK = {
+        'view.title': 'File Search',
+        'search.placeholder.plain': 'Search files by name',
+        'search.placeholder.path': 'Search file and folder names',
+        'search.placeholder.regex': 'Search files with a regular expression',
+        'status.indexing': 'Indexing workspace files…',
+        'status.indexingShort': 'Indexing…',
+        'status.indexed.one': '1 file indexed',
+        'status.indexed.many': '{count} files indexed',
+        'status.noFiles': 'No files found in this workspace.',
+        'status.invalidRegex': 'Invalid regular expression.',
+        'status.noResults': 'No results',
+        'status.firstResult.one': 'First 1 result',
+        'status.firstResult.many': 'First {count} results',
+        'status.result.one': '1 result',
+        'status.result.many': '{count} results',
+        'message.noMatchingFiles': 'No matching files.',
+        'message.truncated': 'Showing the first {count} files. Refine the search to narrow the list.',
+    };
+
+    let strings = {};
+
+    function s(key) {
+        const value = strings[key];
+        if (typeof value === 'string') {
+            return value;
+        }
+        const fallback = FALLBACK[key];
+        return typeof fallback === 'string' ? fallback : key;
+    }
+
+    function applyStrings(table) {
+        if (!table || typeof table !== 'object') {
+            return;
+        }
+        const next = {};
+        Object.keys(table).forEach(function (key) {
+            if (typeof table[key] === 'string') {
+                next[key] = table[key];
+            }
+        });
+        strings = next;
+    }
+
+    function formatCount(template, count) {
+        return template.replace(/\{count\}/g, String(count));
+    }
+
+    function countText(base, count) {
+        return formatCount(s(base + (count === 1 ? '.one' : '.many')), count);
+    }
+
+    /**
      * File glyphs keyed by the `FileIconKind` values sent from the extension.
      * Each icon is a 16x16 page outline plus a small kind-specific glyph.
      */
@@ -63,7 +120,6 @@
         status: document.getElementById('status'),
         results: document.getElementById('results'),
         welcome: document.getElementById('welcome'),
-        welcomeIndex: document.getElementById('welcomeIndex'),
         openSettings: document.getElementById('openSettings'),
         contextMenu: document.getElementById('contextMenu'),
     };
@@ -80,22 +136,15 @@
         requestId: 0,
         searchTimer: 0,
         menuPath: null,
-    };
-
-    const PLACEHOLDERS = {
-        plain: 'Search files by name',
-        path: 'Search file and folder names',
-        regex: 'Search files with a regular expression',
+        language: 'en',
+        invalidRegex: false,
+        truncated: false,
     };
 
     // ---------------------------------------------------------------- utils
 
     function normalizeKind(kind) {
         return typeof kind === 'string' && ICONS[kind] ? kind : 'file';
-    }
-
-    function plural(count, one, many) {
-        return count === 1 ? '1 ' + one : count + ' ' + many;
     }
 
     function mergeRanges(ranges, length) {
@@ -166,12 +215,54 @@
 
     // ------------------------------------------------------------- rendering
 
+    function applyStaticStrings() {
+        document.querySelectorAll('[data-i18n]').forEach(function (element) {
+            const key = element.getAttribute('data-i18n');
+            const value = strings[key];
+            if (typeof value === 'string') {
+                element.textContent = value;
+            }
+        });
+        document.querySelectorAll('[data-i18n-title]').forEach(function (element) {
+            const key = element.getAttribute('data-i18n-title');
+            const value = strings[key];
+            if (typeof value === 'string') {
+                element.setAttribute('title', value);
+            }
+        });
+        document.querySelectorAll('[data-i18n-aria-label]').forEach(function (element) {
+            const key = element.getAttribute('data-i18n-aria-label');
+            const value = strings[key];
+            if (typeof value === 'string') {
+                element.setAttribute('aria-label', value);
+            }
+        });
+    }
+
+    function applyDocumentLanguage() {
+        document.title = s('view.title');
+        document.documentElement.lang = state.language === 'zh-cn' ? 'zh-CN' : 'en';
+        applyStaticStrings();
+        updatePlaceholder();
+    }
+
+    /** Re-applies every localized label after the setting changes. */
+    function syncLanguage() {
+        applyDocumentLanguage();
+        if (state.query.trim() === '') {
+            showWelcome();
+        } else {
+            renderResults(state.invalidRegex, state.truncated);
+            updateStatus(state.invalidRegex, state.truncated);
+        }
+    }
+
     function updatePlaceholder() {
         els.query.placeholder = state.options.regex
-            ? PLACEHOLDERS.regex
+            ? s('search.placeholder.regex')
             : state.options.matchPath
-                ? PLACEHOLDERS.path
-                : PLACEHOLDERS.plain;
+                ? s('search.placeholder.path')
+                : s('search.placeholder.plain');
     }
 
     function updateToggles() {
@@ -185,31 +276,23 @@
         els.clear.hidden = els.query.value.length === 0;
     }
 
-    function updateWelcomeIndex() {
-        if (state.indexing) {
-            els.welcomeIndex.textContent = 'Indexing workspace files…';
-        } else if (state.fileCount > 0) {
-            els.welcomeIndex.textContent = plural(state.fileCount, 'file', 'files') + ' indexed';
-        } else {
-            els.welcomeIndex.textContent = 'No files found in this workspace.';
-        }
-    }
-
     function updateStatus(invalidRegex, truncated) {
         els.status.textContent = '';
         els.status.classList.toggle('error', invalidRegex === true);
 
         if (invalidRegex === true) {
-            statusText('Invalid regular expression.');
+            statusText(s('status.invalidRegex'));
             return;
         }
 
         if (state.query.trim() === '') {
             if (state.indexing) {
                 appendSpinner();
-                statusText('Indexing workspace files…');
+                statusText(s('status.indexing'));
+            } else if (state.fileCount > 0) {
+                statusText(countText('status.indexed', state.fileCount));
             } else {
-                statusText(plural(state.fileCount, 'file', 'files') + ' indexed');
+                statusText(s('status.noFiles'));
             }
             return;
         }
@@ -217,16 +300,16 @@
         const count = state.results.length;
         let label;
         if (count === 0) {
-            label = 'No results';
+            label = s('status.noResults');
         } else if (truncated) {
-            label = 'First ' + plural(count, 'result', 'results');
+            label = countText('status.firstResult', count);
         } else {
-            label = plural(count, 'result', 'results');
+            label = countText('status.result', count);
         }
         statusText(label);
         if (state.indexing) {
             appendSpinner();
-            statusText('Indexing…');
+            statusText(s('status.indexingShort'));
         }
     }
 
@@ -236,7 +319,6 @@
         state.rows = [];
         els.welcome.hidden = false;
         els.query.removeAttribute('aria-activedescendant');
-        updateWelcomeIndex();
         updateStatus(false, false);
     }
 
@@ -302,14 +384,14 @@
         if (invalidRegex === true) {
             state.rows = [];
             els.query.removeAttribute('aria-activedescendant');
-            renderMessage('Invalid regular expression.', true);
+            renderMessage(s('status.invalidRegex'), true);
             return;
         }
 
         if (state.results.length === 0) {
             state.rows = [];
             els.query.removeAttribute('aria-activedescendant');
-            renderMessage('No matching files.', false);
+            renderMessage(s('message.noMatchingFiles'), false);
             return;
         }
 
@@ -321,7 +403,7 @@
         if (truncated) {
             const note = document.createElement('div');
             note.className = 'message-row';
-            note.textContent = 'Showing the first ' + state.results.length + ' files. Refine the search to narrow the list.';
+            note.textContent = formatCount(s('message.truncated'), state.results.length);
             fragment.appendChild(note);
         }
 
@@ -489,6 +571,8 @@
             state.requestId += 1;
             state.results = [];
             state.selected = -1;
+            state.invalidRegex = false;
+            state.truncated = false;
             showWelcome();
             return;
         }
@@ -506,6 +590,8 @@
         state.requestId += 1;
         state.results = [];
         state.selected = -1;
+        state.invalidRegex = false;
+        state.truncated = false;
         showWelcome();
         els.query.focus();
     }
@@ -528,16 +614,18 @@
         if (state.query.trim() === '') {
             state.results = [];
             state.selected = -1;
+            state.invalidRegex = false;
+            state.truncated = false;
             showWelcome();
             return;
         }
 
         state.results = matches;
         state.selected = matches.length > 0 ? 0 : -1;
-        const invalidRegex = message.invalidRegex === true;
-        const truncated = message.truncated === true;
-        renderResults(invalidRegex, truncated);
-        updateStatus(invalidRegex, truncated);
+        state.invalidRegex = message.invalidRegex === true;
+        state.truncated = message.truncated === true;
+        renderResults(state.invalidRegex, state.truncated);
+        updateStatus(state.invalidRegex, state.truncated);
     }
 
     // ------------------------------------------------------------- messages
@@ -554,6 +642,9 @@
             case 'results':
                 onResults(message);
                 break;
+            case 'language':
+                onLanguage(message);
+                break;
             case 'focus':
                 els.query.focus();
                 els.query.select();
@@ -564,6 +655,8 @@
     });
 
     function onInit(message) {
+        state.language = message.language === 'zh-cn' ? 'zh-cn' : 'en';
+        applyStrings(message.strings);
         const options = message.options && typeof message.options === 'object' ? message.options : {};
         state.options = {
             caseSensitive: options.caseSensitive === true,
@@ -577,6 +670,7 @@
         els.query.value = state.query;
         updateClearButton();
         updateToggles();
+        applyDocumentLanguage();
 
         if (state.query.trim() === '') {
             state.results = [];
@@ -585,6 +679,12 @@
         } else {
             runSearch();
         }
+    }
+
+    function onLanguage(message) {
+        state.language = message.language === 'zh-cn' ? 'zh-cn' : 'en';
+        applyStrings(message.strings);
+        syncLanguage();
     }
 
     function onResults(message) {

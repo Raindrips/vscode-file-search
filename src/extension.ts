@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { FileSearchViewProvider } from './FileSearchViewProvider';
+import { t } from './i18n';
 import { ProjectFileIndex } from './ProjectFileIndex';
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -12,9 +13,7 @@ export function activate(context: vscode.ExtensionContext): void {
         }),
         vscode.commands.registerCommand('projectFileSearch.search', () => {
             if (!vscode.workspace.workspaceFolders || vscode.workspace.workspaceFolders.length === 0) {
-                void vscode.window.showInformationMessage(
-                    'File Search: open a folder before searching for files.',
-                );
+                void vscode.window.showInformationMessage(t('host.noWorkspace'));
                 return;
             }
             void vscode.commands.executeCommand('projectFileSearch.filesView.focus');

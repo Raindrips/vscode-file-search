@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { FileIconProvider } from './FileIconProvider';
+import { currentLanguage, stringsFor, t } from './i18n';
 import { FileItem, ProjectFileIndex } from './ProjectFileIndex';
 import { SearchMatch, SearchOptions } from './SearchEngine';
 import { getWebviewHtml } from './WebviewHtml';
@@ -58,6 +59,11 @@ export class FileSearchViewProvider implements vscode.WebviewViewProvider, vscod
         }
         this.disposables.push(
             this.index.onDidChange(() => this.scheduleRefresh()),
+            vscode.workspace.onDidChangeConfiguration((event) => {
+                if (event.affectsConfiguration('projectFileSearch.language')) {
+                    this.postLanguage();
+                }
+            }),
         );
     }
 
@@ -158,6 +164,7 @@ export class FileSearchViewProvider implements vscode.WebviewViewProvider, vscod
             return;
         }
         const state = this.index.state;
+        const language = currentLanguage();
         void this.view.webview.postMessage({
             type: 'init',
             query: this.lastQuery,
@@ -165,8 +172,23 @@ export class FileSearchViewProvider implements vscode.WebviewViewProvider, vscod
             maxResults: this.getMaxResults(),
             indexing: state.building,
             fileCount: state.fileCount,
+            language,
+            strings: stringsFor(language),
         });
         this.focusInput();
+    }
+
+    /** Pushes a new string table after `projectFileSearch.language` changes. */
+    private postLanguage(): void {
+        if (!this.view || !this.ready) {
+            return;
+        }
+        const language = currentLanguage();
+        void this.view.webview.postMessage({
+            type: 'language',
+            language,
+            strings: stringsFor(language),
+        });
     }
 
     private handleSearch(message: Record<string, unknown>): void {
@@ -251,7 +273,7 @@ export class FileSearchViewProvider implements vscode.WebviewViewProvider, vscod
             await vscode.commands.executeCommand('vscode.open', uri, options);
         } catch (error) {
             void vscode.window.showErrorMessage(
-                `File Search: unable to open "${rawPath}". ${describeError(error)}`,
+                t('host.openFailed', { path: rawPath, error: describeError(error) }),
             );
         }
     }
@@ -264,7 +286,7 @@ export class FileSearchViewProvider implements vscode.WebviewViewProvider, vscod
             await vscode.commands.executeCommand('revealInExplorer', vscode.Uri.file(rawPath));
         } catch (error) {
             void vscode.window.showErrorMessage(
-                `File Search: unable to reveal "${rawPath}". ${describeError(error)}`,
+                t('host.revealFailed', { path: rawPath, error: describeError(error) }),
             );
         }
     }

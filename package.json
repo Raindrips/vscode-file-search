@@ -1,9 +1,9 @@
 {
     "name": "vscode-file-search",
     "publisher": "Raindrips",
-    "displayName": "File Search",
-    "description": "Search workspace files by name in a dedicated sidebar view.",
-    "version": "0.2.1",
+    "displayName": "%displayName%",
+    "description": "%description%",
+    "version": "0.3.0",
     "engines": {
         "vscode": "^1.90.0"
     },
@@ -11,10 +11,12 @@
         "Other"
     ],
     "keywords": [
+        "search file",
         "search",
         "file search",
         "project search",
-        "quick open"
+        "quick open",
+        "file found"
     ],
     "activationEvents": [
         "onView:projectFileSearch.filesView"
@@ -29,7 +31,7 @@
             "activitybar": [
                 {
                     "id": "projectFileSearchContainer",
-                    "title": "File Search",
+                    "title": "%containerTitle%",
                     "icon": "media/search.svg"
                 }
             ]
@@ -38,23 +40,23 @@
             "projectFileSearchContainer": [
                 {
                     "id": "projectFileSearch.filesView",
-                    "name": "Files",
+                    "name": "%viewName%",
                     "type": "webview",
-                    "contextualTitle": "File Search"
+                    "contextualTitle": "%viewContextualTitle%"
                 }
             ]
         },
         "commands": [
             {
                 "command": "projectFileSearch.search",
-                "title": "Search Project Files",
-                "category": "File Search",
+                "title": "%commandSearch%",
+                "category": "%category%",
                 "icon": "$(search)"
             },
             {
                 "command": "projectFileSearch.refresh",
-                "title": "Refresh File Index",
-                "category": "File Search",
+                "title": "%commandRefresh%",
+                "category": "%category%",
                 "icon": "$(refresh)"
             }
         ],
@@ -75,14 +77,14 @@
             }
         ],
         "configuration": {
-            "title": "File Search",
+            "title": "%configTitle%",
             "properties": {
                 "projectFileSearch.include": {
                     "type": "array",
                     "default": [
                         "**/*"
                     ],
-                    "description": "Glob patterns for included files."
+                    "description": "%configInclude%"
                 },
                 "projectFileSearch.exclude": {
                     "type": "array",
@@ -115,14 +117,29 @@
                         "**/.DS_Store",
                         "**/Thumbs.db"
                     ],
-                    "description": "Glob patterns for excluded files."
+                    "description": "%configExclude%"
                 },
                 "projectFileSearch.maxResults": {
                     "type": "number",
                     "default": 300,
                     "minimum": 10,
                     "maximum": 2000,
-                    "description": "Maximum number of files listed in the search view. Narrow the query to see more precise results."
+                    "description": "%configMaxResults%"
+                },
+                "projectFileSearch.language": {
+                    "type": "string",
+                    "enum": [
+                        "auto",
+                        "en",
+                        "zh-cn"
+                    ],
+                    "enumDescriptions": [
+                        "%configLanguageAuto%",
+                        "%configLanguageEn%",
+                        "%configLanguageZhCn%"
+                    ],
+                    "default": "auto",
+                    "description": "%configLanguage%"
                 }
             }
         }

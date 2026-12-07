@@ -49,6 +49,7 @@ title rebuilds the index manually.
 - The index refreshes itself in the background, so added and removed files show up
   without a manual refresh.
 - Configurable include/exclude globs and a result limit.
+- English and Simplified Chinese interface, switchable with the language setting.
 
 ## Configuration
 
@@ -86,7 +87,8 @@ title rebuilds the index manually.
         "**/.DS_Store",
         "**/Thumbs.db"
     ],
-    "projectFileSearch.maxResults": 300
+    "projectFileSearch.maxResults": 300,
+    "projectFileSearch.language": "auto"
 }
 ```
 
@@ -100,7 +102,18 @@ such as `dist` or `build` here.
 `projectFileSearch.maxResults` — Maximum number of rendered results (10–2000).
 A note is shown when more files match.
 
+`projectFileSearch.language` — Language of the view and its messages: `auto`
+(follow the VS Code display language), `en`, or `zh-cn`. The view updates as soon
+as the setting changes. The activity bar entry and Command Palette titles follow
+the VS Code display language, so switch VS Code to Chinese to translate them too.
+
 ## Release Notes
+
+### 0.3.0
+
+- Add a Simplified Chinese interface.
+- Add `projectFileSearch.language` to switch between English and Chinese at runtime.
+- Localize the activity bar entry, command titles, settings and notifications.
 
 ### 0.2.1
 
@@ -177,6 +190,7 @@ MIT License
 - 右键菜单可打开文件、在侧边打开、在资源管理器中定位，或复制路径。
 - 索引在后台自动更新，文件的增删无需手动刷新。
 - include / exclude 模式与结果数量上限可配置。
+- 界面支持简体中文与英文，可通过语言设置随时切换。
 
 ## 配置
 
@@ -214,7 +228,8 @@ MIT License
         "**/.DS_Store",
         "**/Thumbs.db"
     ],
-    "projectFileSearch.maxResults": 300
+    "projectFileSearch.maxResults": 300,
+    "projectFileSearch.language": "auto"
 }
 ```
 
@@ -228,7 +243,17 @@ MIT License
 `projectFileSearch.maxResults`：最大渲染结果数（10–2000）。匹配数量更多时会
 显示提示。
 
+`projectFileSearch.language`：视图及其消息的语言，可选 `auto`（跟随 VS Code
+显示语言）、`en`、`zh-cn`。修改设置后视图立即更新。活动栏入口与命令面板标题
+由 VS Code 的显示语言决定，把 VS Code 切换为中文即可一并显示中文。
+
 ## 更新日志
+
+### 0.3.0
+
+- 新增简体中文界面。
+- 新增 `projectFileSearch.language` 设置，可在运行时切换中英文。
+- 活动栏入口、命令标题、设置说明与通知消息均支持中文。
 
 ### 0.2.1
 

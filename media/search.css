@@ -413,12 +413,6 @@ kbd {
     text-align: center;
 }
 
-.welcome-index {
-    margin: 2px 0 0;
-    font-size: 11px;
-    color: var(--vscode-descriptionForeground);
-}
-
 .link-button {
     padding: 2px 4px;
     border: none;

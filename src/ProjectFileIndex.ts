@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { minimatch } from 'minimatch';
+import { t } from './i18n';
 import { SearchEngine, SearchOptions, SearchOutcome, SearchableFile } from './SearchEngine';
 
 export interface FileItem extends SearchableFile {
@@ -139,9 +140,7 @@ export class ProjectFileIndex implements vscode.Disposable {
             this.engine.setCollection(items);
         } catch (error) {
             this.output.appendLine(`[error] Failed to index workspace files: ${describeError(error)}`);
-            void vscode.window.showErrorMessage(
-                'File Search: failed to index workspace files. See the "File Search" output channel for details.',
-            );
+            void vscode.window.showErrorMessage(t('host.indexFailed'));
         } finally {
             this.building = false;
             this.fireChange();

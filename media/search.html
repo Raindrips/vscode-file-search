@@ -18,20 +18,27 @@
             </span>
             <input id="query" class="search-input" type="text" role="combobox" aria-expanded="true"
                 aria-controls="results" aria-autocomplete="list" aria-label="Search files by name"
+                data-i18n-aria-label="search.ariaLabel"
                 placeholder="Search files by name" spellcheck="false" autocomplete="off" autocapitalize="off">
-            <button id="clear" class="input-button" type="button" title="Clear Search" aria-label="Clear search" hidden>
+            <button id="clear" class="input-button" type="button" title="Clear Search"
+                data-i18n-title="search.clear.title" aria-label="Clear search"
+                data-i18n-aria-label="search.clear.aria" hidden>
                 <svg viewBox="0 0 16 16" width="12" height="12">
                     <path d="M4.2 4.2 11.8 11.8M11.8 4.2 4.2 11.8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/>
                 </svg>
             </button>
         </div>
-        <div class="options" role="toolbar" aria-label="Search options">
+        <div class="options" role="toolbar" aria-label="Search options"
+            data-i18n-aria-label="options.aria">
             <button id="toggleCase" class="toggle" type="button" aria-pressed="false"
-                title="Match Case (Alt+C)" aria-label="Match case">Aa</button>
+                title="Match Case (Alt+C)" data-i18n-title="toggle.case.title"
+                aria-label="Match case" data-i18n-aria-label="toggle.case.aria">Aa</button>
             <button id="toggleRegex" class="toggle" type="button" aria-pressed="false"
-                title="Use Regular Expression (Alt+R)" aria-label="Use regular expression">.*</button>
+                title="Use Regular Expression (Alt+R)" data-i18n-title="toggle.regex.title"
+                aria-label="Use regular expression" data-i18n-aria-label="toggle.regex.aria">.*</button>
             <button id="togglePath" class="toggle" type="button" aria-pressed="false"
-                title="Include Folder Names (Alt+P)" aria-label="Include folder names">
+                title="Include Folder Names (Alt+P)" data-i18n-title="toggle.path.title"
+                aria-label="Include folder names" data-i18n-aria-label="toggle.path.aria">
                 <svg viewBox="0 0 16 16" width="14" height="14">
                     <path d="M1.9 3.9h4.2l1.1 1.4h6.9v6.8H1.9z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
                 </svg>
@@ -40,7 +47,8 @@
         </div>
         <div id="status" class="status" aria-live="polite"></div>
     </div>
-    <div id="results" class="results" role="listbox" aria-label="Search results" tabindex="0" hidden></div>
+    <div id="results" class="results" role="listbox" aria-label="Search results"
+        data-i18n-aria-label="results.aria" tabindex="0" hidden></div>
     <div id="welcome" class="welcome">
         <div class="welcome-art" aria-hidden="true">
             <svg viewBox="0 0 64 64" width="64" height="64">
@@ -49,25 +57,24 @@
                 <path d="M20 21h14M20 26h14M20 31h9" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".4"/>
             </svg>
         </div>
-        <h2 class="welcome-title">Search files by name</h2>
-        <p class="welcome-text">Type to filter every file in this workspace. File contents are never searched.</p>
+        <h2 class="welcome-title" data-i18n="welcome.title">Search files by name</h2>
+        <p class="welcome-text" data-i18n="welcome.text">Type to filter every file in this workspace. File contents are never searched.</p>
         <div class="welcome-tips">
-            <div class="tip"><span class="tip-keys"><kbd>Enter</kbd></span><span>Open the selected file</span></div>
-            <div class="tip"><span class="tip-keys"><kbd>Alt</kbd><kbd>Enter</kbd></span><span>Open to the side</span></div>
-            <div class="tip"><span class="tip-keys"><kbd>Alt</kbd><kbd>C</kbd></span><span>Match case</span></div>
-            <div class="tip"><span class="tip-keys"><kbd>Alt</kbd><kbd>R</kbd></span><span>Regular expression</span></div>
-            <div class="tip"><span class="tip-keys"><kbd>Alt</kbd><kbd>P</kbd></span><span>Search folder names too</span></div>
+            <div class="tip"><span class="tip-keys"><kbd>Enter</kbd></span><span data-i18n="welcome.tip.open">Open the selected file</span></div>
+            <div class="tip"><span class="tip-keys"><kbd>Alt</kbd><kbd>Enter</kbd></span><span data-i18n="welcome.tip.openSide">Open to the side</span></div>
+            <div class="tip"><span class="tip-keys"><kbd>Alt</kbd><kbd>C</kbd></span><span data-i18n="welcome.tip.matchCase">Match case</span></div>
+            <div class="tip"><span class="tip-keys"><kbd>Alt</kbd><kbd>R</kbd></span><span data-i18n="welcome.tip.regex">Regular expression</span></div>
+            <div class="tip"><span class="tip-keys"><kbd>Alt</kbd><kbd>P</kbd></span><span data-i18n="welcome.tip.matchPath">Search folder names too</span></div>
         </div>
-        <p id="welcomeIndex" class="welcome-index"></p>
-        <button id="openSettings" class="link-button" type="button">Open settings</button>
+        <button id="openSettings" class="link-button" type="button" data-i18n="welcome.openSettings">Open settings</button>
     </div>
     <div id="contextMenu" class="context-menu" role="menu" hidden>
-        <button type="button" role="menuitem" data-action="open">Open<span class="menu-shortcut">Enter</span></button>
-        <button type="button" role="menuitem" data-action="openSide">Open to the Side<span class="menu-shortcut">Alt+Enter</span></button>
+        <button type="button" role="menuitem" data-action="open"><span data-i18n="menu.open">Open</span><span class="menu-shortcut">Enter</span></button>
+        <button type="button" role="menuitem" data-action="openSide"><span data-i18n="menu.openSide">Open to the Side</span><span class="menu-shortcut">Alt+Enter</span></button>
         <div class="menu-separator" role="separator"></div>
-        <button type="button" role="menuitem" data-action="reveal">Reveal in Explorer</button>
-        <button type="button" role="menuitem" data-action="copyRelative">Copy Relative Path</button>
-        <button type="button" role="menuitem" data-action="copyAbsolute">Copy Absolute Path</button>
+        <button type="button" role="menuitem" data-action="reveal"><span data-i18n="menu.reveal">Reveal in Explorer</span></button>
+        <button type="button" role="menuitem" data-action="copyRelative"><span data-i18n="menu.copyRelative">Copy Relative Path</span></button>
+        <button type="button" role="menuitem" data-action="copyAbsolute"><span data-i18n="menu.copyAbsolute">Copy Absolute Path</span></button>
     </div>
 </div>
 <script src="{{scriptUri}}"></script>
